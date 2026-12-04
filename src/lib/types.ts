@@ -56,6 +56,7 @@ export interface Quota {
 }
 
 export type Plan = 'go' | 'plus';
+export type ThemePreference = 'system' | 'light' | 'dark';
 export type EffortMode = 'all' | 'peak';
 export type ScatterMode = 'monthly' | 'speed' | 'quota' | 'time' | 'tokens';
 export type LabelMode = 'smart' | 'all' | 'hover';

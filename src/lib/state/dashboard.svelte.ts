@@ -12,15 +12,19 @@ import type {
 	ScatterMode,
 	SortDir,
 	SortKey,
-	TableMode
+	TableMode,
+	ThemePreference
 } from '../types';
+
+const THEME_KEY = 'oc-theme';
 
 class Dashboard {
 	// Global view options
 	logScale = $state(false);
 	opencodeSpeed = $state(true);
 	plan = $state<Plan>('go');
-	dark = $state(false);
+	theme = $state<ThemePreference>('system');
+	systemDark = $state(false);
 
 	// Filters
 	effortMode = $state<EffortMode>('all');
@@ -55,6 +59,34 @@ class Dashboard {
 
 	get planLabel(): string {
 		return this.plan === 'go' ? 'Go' : 'Go Plus';
+	}
+
+	/** Effective theme: an explicit override wins, otherwise follow the OS. */
+	get dark(): boolean {
+		return this.theme === 'dark' || (this.theme === 'system' && this.systemDark);
+	}
+
+	/** Restore a saved override and follow OS theme changes (call once on mount). */
+	initTheme() {
+		if (typeof window === 'undefined') return;
+		try {
+			const saved = localStorage.getItem(THEME_KEY);
+			if (saved === 'system' || saved === 'light' || saved === 'dark') this.theme = saved;
+		} catch {
+			// Storage may be unavailable; fall back to the system theme.
+		}
+		const media = window.matchMedia('(prefers-color-scheme: dark)');
+		this.systemDark = media.matches;
+		media.addEventListener('change', (e) => (this.systemDark = e.matches));
+	}
+
+	setTheme(pref: ThemePreference) {
+		this.theme = pref;
+		try {
+			localStorage.setItem(THEME_KEY, pref);
+		} catch {
+			// The choice still applies for this session.
+		}
 	}
 
 	get filters(): FilterState {

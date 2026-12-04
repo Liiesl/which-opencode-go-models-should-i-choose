@@ -8,11 +8,6 @@
 	import QuotasSection from '#lib/components/QuotasSection.svelte';
 	import ScatterSection from '#lib/components/ScatterSection.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
-	import { dashboard } from '#lib/state/dashboard.svelte.ts';
-
-	$effect(() => {
-		document.body.classList.toggle('dark', dashboard.dark);
-	});
 </script>
 
 <svelte:head>

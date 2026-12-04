@@ -21,14 +21,38 @@
 			</p>
 		</div>
 		<div class="header-actions">
-			<button
-				type="button"
-				class="btn-ghost"
-				title="Toggle Light / Dark theme"
-				onclick={() => (dashboard.dark = !dashboard.dark)}
-			>
-				{dashboard.dark ? '☀️ Light Mode' : '🌙 Dark Mode'}
-			</button>
+			<div class="segmented" role="group" aria-label="Theme preference">
+				<button
+					type="button"
+					class="seg-btn"
+					class:active={dashboard.theme === 'system'}
+					aria-pressed={dashboard.theme === 'system'}
+					title="Follow system theme"
+					onclick={() => dashboard.setTheme('system')}
+				>
+					Auto
+				</button>
+				<button
+					type="button"
+					class="seg-btn"
+					class:active={dashboard.theme === 'light'}
+					aria-pressed={dashboard.theme === 'light'}
+					title="Always use light theme"
+					onclick={() => dashboard.setTheme('light')}
+				>
+					☀️ Light
+				</button>
+				<button
+					type="button"
+					class="seg-btn"
+					class:active={dashboard.theme === 'dark'}
+					aria-pressed={dashboard.theme === 'dark'}
+					title="Always use dark theme"
+					onclick={() => dashboard.setTheme('dark')}
+				>
+					🌙 Dark
+				</button>
+			</div>
 		</div>
 	</div>
 	<nav class="jump-nav">

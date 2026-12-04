@@ -58,6 +58,10 @@ pnpm check
 pnpm build
 ```
 
+## Theme
+
+Defaults to the operating system's light/dark setting. The **Auto / Light / Dark** control in the header overrides it; explicit choices persist in `localStorage` under `oc-theme`, and **Auto** resumes following the system (including live changes).
+
 ## Data notes
 
 - Model quotas and dollar caps come from OpenCode Console screenshots (2026-12-04).

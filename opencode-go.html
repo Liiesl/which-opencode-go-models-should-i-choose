@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Apply the saved override (or the OS preference) before first paint.
+    try {
+      const pref = localStorage.getItem('oc-theme') || 'system';
+      const dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    } catch (e) {}
+  </script>
   <title>OpenCode Go Models — Artificial Analysis Style Benchmark</title>
   <style>
     :root {
@@ -30,7 +38,7 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    body.dark {
+    html.dark {
       --bg: #0a0b0e;
       --surface: #111318;
       --surface-2: #181b22;
@@ -805,7 +813,11 @@
         </p>
       </div>
       <div class="header-actions">
-        <button class="btn-ghost" id="btnTheme" title="Toggle Light / Dark theme">🌙 Dark Mode</button>
+        <div class="segmented" id="btnThemeGroup" role="group" aria-label="Theme preference">
+          <button class="seg-btn" data-theme="system" title="Follow system theme">Auto</button>
+          <button class="seg-btn" data-theme="light" title="Always use light theme">☀️ Light</button>
+          <button class="seg-btn" data-theme="dark" title="Always use dark theme">🌙 Dark</button>
+        </div>
       </div>
     </div>
     <nav class="jump-nav">
@@ -1260,7 +1272,8 @@
       sortCol: "score",
       sortDir: "desc",
       selectedModelId: null,
-      dark: false
+      theme: "system",     // 'system' | 'light' | 'dark'
+      dark: false          // effective theme, derived from theme + OS setting
     };
 
     // =========================================================================
@@ -2706,11 +2719,29 @@
       });
     });
 
-    // Theme toggle
-    document.getElementById("btnTheme").addEventListener("click", () => {
-      state.dark = !state.dark;
-      document.body.classList.toggle("dark", state.dark);
-      document.getElementById("btnTheme").textContent = state.dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    // Theme: Auto follows the OS (incl. live changes); Light/Dark are explicit overrides.
+    const THEME_KEY = "oc-theme";
+    const themeBtns = [...document.querySelectorAll("#btnThemeGroup [data-theme]")];
+    function applyTheme(pref, persist = true) {
+      state.theme = pref;
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      state.dark = pref === "dark" || (pref === "system" && systemDark);
+      document.documentElement.classList.toggle("dark", state.dark);
+      themeBtns.forEach(btn => {
+        const active = btn.dataset.theme === pref;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+      }
+    }
+    themeBtns.forEach(btn => btn.addEventListener("click", () => applyTheme(btn.dataset.theme)));
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(["system", "light", "dark"].includes(savedTheme) ? savedTheme : "system", false);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (state.theme === "system") applyTheme("system", false);
     });
 
     // Initial render

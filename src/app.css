@@ -24,7 +24,7 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    body.dark {
+    html.dark {
       --bg: #0a0b0e;
       --surface: #111318;
       --surface-2: #181b22;
