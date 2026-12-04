@@ -8,7 +8,7 @@ This is a component-first SvelteKit port of the original single-file `opencode-g
 
 - SvelteKit 3 + Svelte 5 (runes)
 - TypeScript
-- Archivo (display/UI) and IBM Plex Mono (data), bundled via Fontsource
+- IBM Plex Mono (display/data) and Inter (prose), bundled via Fontsource
 - Hand-built SVG charts (no chart library)
 
 ## Project structure
@@ -61,7 +61,7 @@ pnpm build
 
 ## Theme
 
-Defaults to the operating system's light/dark setting. The **Auto / Light / Dark** control in the header overrides it; explicit choices persist in `localStorage` under `oc-theme`, and **Auto** resumes following the system (including live changes).
+The interface is built dark-first from the OpenCode design system and still defaults to the operating system's light/dark setting. The **Auto / Light / Dark** control in the header overrides it; explicit choices persist in `localStorage` under `oc-theme`, and **Auto** resumes following the system (including live changes).
 
 ## Data notes
 

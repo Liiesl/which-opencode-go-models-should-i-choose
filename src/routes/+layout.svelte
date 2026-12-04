@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import '@fontsource-variable/archivo/wdth.css';
+	import '@fontsource-variable/inter';
 	import '@fontsource/ibm-plex-mono/latin-400.css';
 	import '@fontsource/ibm-plex-mono/latin-500.css';
 	import '@fontsource/ibm-plex-mono/latin-600.css';
@@ -11,13 +11,16 @@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+	let ready = $state(false);
 
 	onMount(() => {
 		dashboard.initTheme();
+		ready = true;
 	});
 
 	$effect(() => {
-		document.documentElement.classList.toggle('dark', dashboard.dark);
+		if (!ready) return;
+		document.documentElement.classList.toggle('light', !dashboard.dark);
 	});
 </script>
 

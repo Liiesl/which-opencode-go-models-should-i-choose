@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { PROVIDERS, providerIcon } from '#lib/data/providers';
+	import { dashboard } from '#lib/state/dashboard.svelte.ts';
 	import Badge from './Badge.svelte';
 	import ProviderDot from './ProviderDot.svelte';
 
@@ -25,6 +27,9 @@
 		quota: string;
 		limit: string;
 	} = $props();
+
+	const logo = $derived(providerIcon(provider, dashboard.dark));
+	const short = $derived(PROVIDERS[provider]?.short ?? provider.slice(0, 2));
 </script>
 
 <div class="trio-card">
@@ -55,4 +60,10 @@
 			<div class="d">{limit}</div>
 		</div>
 	</div>
+
+	{#if logo}
+		<img class="trio-logo" src={logo} alt="" aria-hidden="true" />
+	{:else}
+		<span class="trio-logo trio-logo--mono" aria-hidden="true">{short}</span>
+	{/if}
 </div>

@@ -312,7 +312,7 @@
 					y={geo.margin.top}
 					width="76"
 					height={geo.plotH}
-					rx="8"
+					rx="0"
 					fill="var(--emerald-soft)"
 					stroke="var(--emerald)"
 					stroke-dasharray="4,4"

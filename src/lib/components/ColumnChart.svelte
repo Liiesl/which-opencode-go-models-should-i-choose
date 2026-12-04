@@ -255,7 +255,7 @@
 					y={layout.margin.top}
 					width={Math.max(6, layout.slotW - 4)}
 					height={layout.plotH}
-					rx="3"
+					rx="0"
 					fill="var(--accent)"
 					fill-opacity="0.07"
 				/>
@@ -265,7 +265,7 @@
 					y={layout.margin.top}
 					width={bar.barW}
 					height={layout.plotH}
-					rx="3"
+					rx="0"
 					fill="var(--grid)"
 					opacity="0.35"
 				/>
@@ -275,7 +275,7 @@
 						y={layout.margin.top}
 						width={bar.barW}
 						height={layout.baseLineY - layout.margin.top}
-						rx="4"
+						rx="0"
 						fill="var(--emerald)"
 						opacity={bar.opacity * 0.9}
 					/>
@@ -304,7 +304,7 @@
 							y={bar.topY}
 							width={bar.barW}
 							height={bar.ansH}
-							rx="4"
+							rx="0"
 							fill={bar.pColor}
 							opacity={bar.opacity}
 						/>
@@ -333,7 +333,7 @@
 							y={bar.ghostY}
 							width={bar.barW}
 							height={Math.max(2, layout.baseLineY - bar.ghostY)}
-							rx="4"
+							rx="0"
 							fill={bar.pColor}
 							fill-opacity="0.16"
 							stroke="var(--amber)"
@@ -346,7 +346,7 @@
 							y={bar.topY}
 							width={bar.barW}
 							height={Math.max(2, layout.baseLineY - bar.topY)}
-							rx="4"
+							rx="0"
 							fill={bar.pColor}
 							opacity={bar.opacity}
 						/>
@@ -356,7 +356,7 @@
 							y={bar.topY}
 							width={bar.barW}
 							height={Math.max(2, layout.baseLineY - bar.topY)}
-							rx="4"
+							rx="0"
 							fill="var(--amber)"
 							fill-opacity="0.25"
 							stroke="var(--amber)"
@@ -369,7 +369,7 @@
 							y={bar.ghostY}
 							width={bar.barW}
 							height={Math.max(2, layout.baseLineY - bar.ghostY)}
-							rx="4"
+							rx="0"
 							fill={bar.pColor}
 							opacity={bar.opacity}
 						/>
@@ -379,7 +379,7 @@
 							y={bar.topY}
 							width={bar.barW}
 							height={Math.max(2, layout.baseLineY - bar.topY)}
-							rx="4"
+							rx="0"
 							fill={bar.pColor}
 							opacity={bar.opacity}
 						/>
@@ -391,7 +391,7 @@
 							y={bar.valTopY - 2}
 							width={bar.barW + 4}
 							height={Math.max(6, layout.baseLineY - bar.valTopY + 4)}
-							rx="5"
+							rx="0"
 							fill="none"
 							stroke="var(--accent)"
 							stroke-width="2"
@@ -422,7 +422,7 @@
 						y={layout.baseLineY + 6 + (bar.barW * (1 - bar.iconScale)) / 2}
 						width={bar.barW * bar.iconScale}
 						height={bar.barW * bar.iconScale}
-						rx="4"
+						rx="0"
 						fill={bar.isInfinite ? 'var(--emerald)' : bar.pColor}
 						opacity={bar.opacity}
 					/>
