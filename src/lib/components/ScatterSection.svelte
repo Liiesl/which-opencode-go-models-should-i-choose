@@ -12,18 +12,18 @@
 		const planLabel = dashboard.planLabel;
 		const opencodeSpeed = dashboard.opencodeSpeed;
 		const titles: Record<ScatterMode, string> = {
-			monthly: `Intelligence Index vs. ${planLabel} Tasks per Month`,
-			speed: 'Intelligence Index vs. End-to-End Output Speed (tok/s)',
-			quota: `Intelligence Index vs. ${planLabel} Quota (Est. req / 5 hr)`,
-			time: 'Intelligence Index vs. Time per Task (minutes)',
-			tokens: 'Intelligence Index vs. Output Tokens per Task (k)'
+			monthly: `Intelligence vs. ${planLabel} tasks per month`,
+			speed: 'Intelligence vs. end-to-end output speed',
+			quota: `Intelligence vs. ${planLabel} quota`,
+			time: 'Intelligence vs. time per task',
+			tokens: 'Intelligence vs. output tokens'
 		};
 		const xLabels: Record<ScatterMode, string> = {
-			monthly: `Est. ${planLabel} Tasks per Month at AA effort (5 × computed req / 5 hr) — Higher is more generous →`,
-			speed: `End-to-End Output Speed (tok/s) — ${opencodeSpeed ? 'OpenCode Go Effective (0.5× Self-Hosted)' : 'Direct AA (1×)'} — Higher is faster →`,
-			quota: `${planLabel} Est. Requests per 5 Hours at AA thinking level — Higher is more generous →`,
-			time: 'Minutes per Intelligence Index Task — ← Faster (lower is better)',
-			tokens: 'Output Tokens per Task (k) — ← More token-efficient (lower is better)'
+			monthly: `Est. ${planLabel} tasks per month at AA effort (5 × computed req / 5 hr) — higher is more generous`,
+			speed: `End-to-end output speed (tok/s) — ${opencodeSpeed ? 'OpenCode Go effective (0.5× self-hosted)' : 'Direct AA (1×)'} — higher is faster`,
+			quota: `${planLabel} est. requests per 5 hours at AA thinking level — higher is more generous`,
+			time: 'Minutes per Intelligence Index task — lower is faster',
+			tokens: 'Output tokens per task (k) — lower is more token-efficient'
 		};
 		const subtitles: Record<ScatterMode, string> = {
 			monthly:
@@ -40,15 +40,15 @@
 	});
 </script>
 
-<ChartCard id="sec-scatter" title={copy.title} subtitle={copy.subtitle}>
+<ChartCard id="sec-scatter" index="02" title={copy.title} subtitle={copy.subtitle}>
 	{#snippet tools()}
 		<SegmentedControl
 			options={[
-				{ value: 'monthly', label: 'vs. Tasks / Month' },
-				{ value: 'speed', label: 'vs. Speed (tok/s)' },
-				{ value: 'quota', label: 'vs. Quota (req/5hr)' },
-				{ value: 'time', label: 'vs. Time (min)' },
-				{ value: 'tokens', label: 'vs. Output Tokens' }
+				{ value: 'monthly', label: 'Tasks / month' },
+				{ value: 'speed', label: 'Speed' },
+				{ value: 'quota', label: 'Quota' },
+				{ value: 'time', label: 'Time' },
+				{ value: 'tokens', label: 'Tokens' }
 			]}
 			value={dashboard.scatterX}
 			onchange={(v) => (dashboard.scatterX = v as ScatterMode)}
@@ -56,16 +56,16 @@
 		/>
 		<SegmentedControl
 			options={[
-				{ value: 'smart', label: 'Smart Labels' },
-				{ value: 'all', label: 'All Labels' },
-				{ value: 'hover', label: 'Hover Only' }
+				{ value: 'smart', label: 'Smart labels' },
+				{ value: 'all', label: 'All labels' },
+				{ value: 'hover', label: 'Hover only' }
 			]}
 			value={dashboard.labelMode}
 			onchange={(v) => (dashboard.labelMode = v as LabelMode)}
 			ariaLabel="Scatter label mode"
 		/>
 		<CheckPill checked={dashboard.showPareto} onchange={(v) => (dashboard.showPareto = v)}>
-			Pareto Frontier
+			Pareto
 		</CheckPill>
 		<ScaleBadge label={`X: ${dashboard.logScale ? 'Log₁₀' : 'Linear'} · Y: Linear`} isLog={dashboard.logScale} />
 	{/snippet}
@@ -73,27 +73,21 @@
 	{#snippet legend()}
 		<div class="legend-row">
 			<span class="legend-item">
-				<span
-					class="legend-swatch"
-					style="background: none; border: 2px dashed var(--amber); width: 12px; height: 12px;"></span
-				> Self-Hosted 0.5× Model
+				<span class="legend-swatch legend-swatch--ring"></span> Self-hosted 0.5× model
 			</span>
 			{#if (dashboard.scatterX === 'speed' || dashboard.scatterX === 'time') && dashboard.opencodeSpeed}
 				<span class="legend-item">
-					<span
-						class="legend-swatch"
-						style="background: none; border: 2px dashed var(--text-subtle);"></span
-					> Direct AA (1×) → OpenCode Go (0.5×)
+					<span class="legend-swatch legend-swatch--direct"></span> Direct AA (1×) → Go (0.5×)
 				</span>
 			{/if}
 			{#if dashboard.scatterX === 'monthly'}
-				<span class="legend-item" style="color: var(--text-subtle);">5h quota × 5 = monthly · × 2.5 = weekly</span>
+				<span class="legend-item legend-note">5h quota × 5 = monthly · × 2.5 = weekly</span>
 			{/if}
 			<span class="legend-item">
-				<span style="display: inline-block; width: 20px; border-top: 2px dashed var(--accent);"></span> Pareto Frontier
+				<span class="legend-swatch legend-swatch--line"></span> Pareto frontier
 			</span>
-			<span class="legend-item" style="color: var(--text-subtle);">
-				Showing {dashboard.filteredConfigs.length} configurations · Click a dot to highlight
+			<span class="legend-item legend-note">
+				Showing {dashboard.filteredConfigs.length} configurations · click a dot to highlight
 			</span>
 		</div>
 	{/snippet}

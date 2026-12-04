@@ -98,6 +98,13 @@ export const PROVIDERS: Record<string, ProviderInfo> = {
   }
 };
 
+/** Theme-aware chart mark: the darker brand tone on light, the lighter tone on dark. */
+export function providerChartColor(provider: string, dark = false): string {
+  const info = PROVIDERS[provider];
+  if (!info) return dark ? "#94a3b8" : "#64748b";
+  return dark ? info.light : info.color;
+}
+
 /** Theme-aware logo URL, or null for labs without an available logo. */
 export function providerIcon(provider: string, dark = false): string | null {
   const icon = PROVIDERS[provider]?.icon;

@@ -40,7 +40,7 @@
 			});
 
 			return {
-				title: `OpenCode ${planLabel} Request Quotas — ${cfgs.length} AA Thinking Levels`,
+				title: `OpenCode ${planLabel} request quotas — ${cfgs.length} AA thinking levels`,
 				subtitle:
 					"Computed per Artificial Analysis configuration. OpenCode's listing quota is the model's default-effort anchor; other levels scale by inverse total output tokens per task. Monthly dollar caps are unchanged.",
 				rows: sortedCfgs.map((c) => {
@@ -88,9 +88,9 @@
 		});
 
 		return {
-			title: `OpenCode ${planLabel} Request Quotas — ${models.length} Included Models`,
+			title: `OpenCode ${planLabel} request quotas — ${models.length} included models`,
 			subtitle:
-				"Estimated requests per 5 hours and monthly dollar allowance from OpenCode Console, using each model's default reasoning effort. Switch to AA Thinking Levels to see computed quotas for every benchmarked configuration.",
+				"Estimated requests per 5 hours and monthly dollar allowance from OpenCode Console, using each model's default reasoning effort. Switch to AA levels to see computed quotas for every benchmarked configuration.",
 			rows: sortedModels.map((m) => {
 				const q = getQuota(m, plan);
 				const val =
@@ -129,12 +129,12 @@
 	});
 </script>
 
-<ChartCard id="sec-quotas" title={quotaRows.title} subtitle={quotaRows.subtitle}>
+<ChartCard id="sec-quotas" index="05" title={quotaRows.title} subtitle={quotaRows.subtitle}>
 	{#snippet tools()}
 		<SegmentedControl
 			options={[
-				{ value: 'configs', label: `AA Thinking Levels (${dashboard.filteredConfigsAllEffort.length})` },
-				{ value: 'models', label: `OpenCode Listing (${dashboard.filteredModels.length})` }
+				{ value: 'configs', label: `AA levels (${dashboard.filteredConfigsAllEffort.length})` },
+				{ value: 'models', label: `Listing (${dashboard.filteredModels.length})` }
 			]}
 			value={dashboard.quotaMode}
 			onchange={(v) => (dashboard.quotaMode = v as 'configs' | 'models')}
@@ -142,16 +142,16 @@
 		/>
 		<SegmentedControl
 			options={[
-				{ value: 'req', label: 'Sort: Req / 5hr' },
-				{ value: 'limit', label: 'Sort: Monthly $ Limit' },
-				{ value: 'score', label: 'Sort: AA Score' },
-				{ value: 'costRatio', label: 'Sort: Implied $/Req' }
+				{ value: 'req', label: 'Req / 5hr' },
+				{ value: 'limit', label: 'Monthly cap' },
+				{ value: 'score', label: 'AA score' },
+				{ value: 'costRatio', label: '$ / req' }
 			]}
 			value={dashboard.quotaSort}
 			onchange={(v) => (dashboard.quotaSort = v as QuotaSort)}
 			ariaLabel="Quota sort order"
 		/>
-		<ScaleBadge label={`Scale: ${dashboard.logScale ? 'Log₁₀' : 'Linear'}`} isLog={dashboard.logScale} />
+		<ScaleBadge label={`${dashboard.logScale ? 'Log₁₀' : 'Linear'} scale`} isLog={dashboard.logScale} />
 	{/snippet}
 	<div class="chart-scroll">
 		<ColumnChart rows={quotaRows.rows} {options} />

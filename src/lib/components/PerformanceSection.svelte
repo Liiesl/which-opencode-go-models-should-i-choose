@@ -10,9 +10,9 @@
 	import SegmentedControl from './SegmentedControl.svelte';
 
 	const tabs: Array<{ value: PerformanceTab; label: string; anchor: string }> = [
-		{ value: 'speed', label: 'Output Speed (tok/s)', anchor: 'sec-speed' },
-		{ value: 'time', label: 'Time per Task', anchor: 'sec-time' },
-		{ value: 'tokens', label: 'Output Tokens', anchor: 'sec-tokens' }
+		{ value: 'speed', label: 'Speed', anchor: 'sec-speed' },
+		{ value: 'time', label: 'Time', anchor: 'sec-time' },
+		{ value: 'tokens', label: 'Tokens', anchor: 'sec-tokens' }
 	];
 
 	const anchors: Record<string, PerformanceTab> = {
@@ -85,45 +85,40 @@
 
 	const title = $derived(
 		active === 'speed'
-			? 'End-to-End Output Speed (tok/s)'
+			? 'End-to-end output speed (tok/s)'
 			: active === 'time'
-				? 'Time per Intelligence Index Task (minutes)'
-				: 'Output Tokens per Intelligence Index Task'
+				? 'Time per Intelligence Index task (min)'
+				: 'Output tokens per task (k)'
 	);
 
 	const subtitle = $derived(
 		active === 'speed'
 			? dashboard.opencodeSpeed
-				? 'Derived from AA Output Tokens ÷ (Time per Task × 60). Self-hosted models show effective OpenCode Go speed (solid, 0.5×) and Direct 1× reference cap (outlined).'
-				: 'Derived from AA Output Tokens ÷ (Time per Task × 60). Currently showing Direct 1× AA inference speeds for all models.'
+				? 'Derived from AA output tokens ÷ (time per task × 60). Self-hosted models show effective OpenCode Go speed (solid, 0.5×) and the Direct 1× reference cap (outlined).'
+				: 'Derived from AA output tokens ÷ (time per task × 60). Currently showing Direct 1× AA inference speeds for all models.'
 			: active === 'time'
 				? dashboard.opencodeSpeed
-					? 'Minutes per Intelligence Index task (lower is better). Amber dashed extension on self-hosted models shows the 2× completion time on OpenCode Go hardware.'
+					? 'Minutes per Intelligence Index task (lower is better). The amber dashed extension on self-hosted models shows the 2× completion time on OpenCode Go hardware.'
 					: 'Minutes per Intelligence Index task at direct AA endpoints (lower is better).'
-				: 'Weighted average output tokens per task, stacked by Reasoning tokens (lighter bottom) and Answer tokens (darker top), matching the Artificial Analysis breakdown.'
+				: 'Weighted average output tokens per task, stacked by reasoning tokens (lighter tint, bottom) and answer tokens (provider color, top), matching the Artificial Analysis breakdown.'
 	);
 </script>
 
-<ChartCard id="sec-performance" {title} {subtitle}>
+<ChartCard id="sec-performance" index="04" {title} {subtitle}>
 	{#snippet tools()}
-		<ScaleBadge label={`Scale: ${dashboard.logScale ? 'Log₁₀' : 'Linear'}`} isLog={dashboard.logScale} />
-	{/snippet}
-	<div class="perf-switch">
 		<SegmentedControl
 			options={tabs.map((tab) => ({ value: tab.value, label: tab.label, id: tab.anchor }))}
 			value={active}
 			onchange={(v) => (dashboard.performanceTab = v as PerformanceTab)}
 			ariaLabel="Performance metric"
 		/>
-	</div>
+		<ScaleBadge label={`${dashboard.logScale ? 'Log₁₀' : 'Linear'} scale`} isLog={dashboard.logScale} />
+	{/snippet}
 
 	{#if active === 'tokens'}
 		<div class="legend-row">
-			<span class="legend-item">
-				<span class="legend-swatch" style="background: #334155;"></span> Answer (Top)
-			</span>
-			<span class="legend-item">
-				<span class="legend-swatch" style="background: #94a3b8;"></span> Reasoning (Bottom)
+			<span class="legend-item legend-note">
+				Reasoning tokens use a light tint at the bottom; answer tokens use the provider color on top.
 			</span>
 		</div>
 	{/if}

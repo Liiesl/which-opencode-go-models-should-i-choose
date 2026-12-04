@@ -36,14 +36,16 @@
 
 		return [
 			{
-				label: 'Top AA Intelligence',
+				label: 'Top AA intelligence',
 				name: 'Gemini 4 Argon',
+				provider: geminiHigh.provider,
 				value: `${geminiHigh.score} pts`,
 				sub: `High effort · ${fmtNum(qArgonHigh.req)} req/5hr (${fmtLimit(qArgonHigh.limit)}/mo) on ${planLabel}.`
 			},
 			{
-				label: 'Best Frontier Quota Value',
+				label: 'Best frontier quota value',
 				name: 'Kimi K3.1 Pro',
+				provider: kimiPro.provider,
 				value: `${kimiPro.score} pts`,
 				sub: `${fmtNum(qKimi.req)} req/5hr (${fmtLimit(qKimi.limit)}/mo) — ${(
 					qKimi.req / qArgonHigh.req
@@ -52,8 +54,9 @@
 				}).`
 			},
 			{
-				label: 'Fastest Non-Limited Model',
+				label: 'Fastest non-limited model',
 				name: 'Hy4 flash',
+				provider: hy4Flash.provider,
 				value: `${getEffSpeed(hy4Flash, speed).toFixed(1)} tok/s`,
 				sub: `${getEffTime(hy4Flash, speed).toFixed(1)} min/task · ${hy4Flash.score} pts · ${fmtNum(
 					qHyFlash.req
@@ -62,8 +65,9 @@
 				)} tok/s (limited).`
 			},
 			{
-				label: 'Self-Hosted Speed Champion',
+				label: 'Self-hosted speed champion',
 				name: 'DeepSeek V4.1 Flash',
+				provider: dsMax.provider,
 				value: `${getEffSpeed(dsMax, speed).toFixed(1)} tok/s`,
 				sub: `${dsMax.score} pts (max) · ${fmtNum(qDs.req)} req/5hr (${fmtLimit(
 					qDs.limit
@@ -90,12 +94,12 @@
 				provider: cfg.provider,
 				score: cfg.score,
 				note,
-				speedLabel: speed ? 'Go Speed' : 'Direct Speed',
+				speedLabel: speed ? 'Go speed' : 'Direct speed',
 				speed: `${effSpeed.toFixed(1)} tok/s`,
 				speedDetail: `${effTime.toFixed(1)}m (${
 					speed ? `Direct: ${cfg.tokPerSecDirect.toFixed(1)}` : `Go: ${(cfg.tokPerSecDirect * 0.5).toFixed(1)}`
 				})`,
-				quotaLabel: `${planShort} Quota`,
+				quotaLabel: `${planShort} quota`,
 				quota: `${fmtNum(q.req)} / 5h`,
 				limit: `${fmtLimit(q.limit)}/mo cap`
 			};
@@ -103,29 +107,49 @@
 	});
 </script>
 
-<section id="sec-overview">
+<section id="sec-overview" aria-labelledby="overview-heading">
+	<h2 class="sr-only" id="overview-heading">Overview</h2>
+
+	<div class="section-strip">
+		<span class="section-strip-index">01</span>
+		<span>Snapshot</span>
+		<span class="section-strip-meta">Key takeaways at the current plan and inference settings</span>
+	</div>
+
 	<div class="hw-banner">
-		<div>
+		<div class="hw-multiplier">
+			{dashboard.opencodeSpeed ? '0.5×' : '1×'}
+			<small>{dashboard.opencodeSpeed ? 'self-hosted speed' : 'direct AA speed'}</small>
+		</div>
+		<div class="hw-copy">
 			<div class="hw-banner-title">
-				⚡ OpenCode Go Self-Hosted Hardware Tradeoff (0.5× tok/s → 2×–13× Higher Monthly Quota)
+				{dashboard.opencodeSpeed
+					? 'Self-hosted hardware trades speed for quota'
+					: 'Direct AA reference view'}
 			</div>
 			<p>
-				OpenCode Go runs <strong>DeepSeek V4.1 Flash 1017</strong>, <strong>GLM-5.3</strong>, and
-				<strong>Kimi K3.1 Pro</strong> on its own inference hardware at roughly <strong>half the tok/s</strong> (2×
-				task time) of direct endpoints. In exchange, OpenCode raises their monthly dollar limits from the standard
-				<strong>$15 / $60</strong> up to <strong>$60–$200 (Go)</strong> and <strong>$120–$400 (Go Plus)</strong> — yielding
-				massive request quotas per 5 hours.
+				OpenCode Go runs <strong>DeepSeek V4.1 Flash</strong>, <strong>GLM-5.3</strong>, and
+				<strong>Kimi K3.1 Pro</strong> on its own inference hardware at roughly <strong>half the tok/s</strong>
+				(2× task time) of direct endpoints. In exchange, OpenCode raises those models' monthly dollar limits from the
+				standard <strong>$15 / $60</strong> up to <strong>$60–$200 (Go)</strong> and
+				<strong>$120–$400 (Go Plus)</strong>, yielding massive request quotas per 5 hours. Switch the
+				<strong>Inference</strong> control above to compare both views.
 			</p>
 		</div>
-		<div class="badge badge-hw">
-			{dashboard.opencodeSpeed ? 'Mode: OpenCode Go Hardware (0.5× tok/s)' : 'Mode: Direct AA Reference (1× tok/s)'}
-		</div>
+		<span class="hw-mode">
+			{dashboard.opencodeSpeed ? 'Mode: Go hardware' : 'Mode: Direct AA reference'}
+		</span>
 	</div>
 
 	<div class="kpi-grid">
-		{#each kpis as kpi (kpi.label)}
-			<KpiCard {...kpi} />
+		{#each kpis as kpi, i (kpi.label)}
+			<KpiCard {...kpi} index={String(i + 1).padStart(2, '0')} />
 		{/each}
+	</div>
+
+	<div class="trio-heading">
+		<span>On OpenCode hardware</span>
+		<span>3 self-hosted models · 0.5× speed assumption</span>
 	</div>
 	<div class="trio-grid">
 		{#each trios as trio (trio.name)}

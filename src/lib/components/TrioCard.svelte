@@ -33,11 +33,14 @@
 			<ProviderDot {provider} />
 			{name}
 		</div>
-		<Badge variant="hw">0.5× Self-Hosted</Badge>
+		<Badge variant="hw">0.5× self-hosted</Badge>
+	</div>
+	<div class="trio-meter" aria-hidden="true">
+		<span style="width: {(score / 55) * 100}%;"></span>
 	</div>
 	<div class="trio-stats">
 		<div class="stat-box">
-			<div class="k">AA Score</div>
+			<div class="k">AA score</div>
 			<div class="v">{score} pts</div>
 			<div class="d">{note}</div>
 		</div>

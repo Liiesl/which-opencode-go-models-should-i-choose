@@ -22,11 +22,12 @@
 
 <ChartCard
 	id="sec-intelligence"
-	title="Artificial Analysis Intelligence Index: Score"
-	subtitle={`Independently benchmarked Intelligence Index score across all ${dashboard.configCount} evaluated model configurations (higher is better). Highlighted borders mark OpenCode Go's 3 self-hosted hardware models.`}
+	index="03"
+	title="Intelligence Index score"
+	subtitle={`Independently benchmarked Artificial Analysis score across all ${dashboard.configCount} evaluated model configurations (higher is better). Amber labels and markers flag OpenCode Go's 3 self-hosted hardware models.`}
 >
 	{#snippet tools()}
-		<ScaleBadge label="Linear (0–55)" />
+		<ScaleBadge label="Linear scale" />
 	{/snippet}
 	<div class="chart-scroll">
 		<ColumnChart

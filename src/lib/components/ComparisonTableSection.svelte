@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { PEAK_BY_MODEL } from '#lib/data/benchmarks';
 	import { MODEL_MAP } from '#lib/data/models';
-	import { PROVIDERS } from '#lib/data/providers';
+	import { providerChartColor } from '#lib/data/providers';
 	import {
 		fmtLimit,
 		fmtNum,
@@ -181,28 +181,34 @@
 
 <ChartCard
 	id="sec-table"
-	title="Complete OpenCode Go &amp; Artificial Analysis Matrix"
+	index="06"
+	title="Full OpenCode Go comparison matrix"
 	subtitle="Click any column header to sort, or click any row to highlight that model across the scatter plot and bar charts."
 >
 	{#snippet tools()}
 		<SegmentedControl
 			options={[
-				{ value: 'all', label: `All ${dashboard.configCount} AA Configs + 9 Unbenchmarked (44)` },
-				{ value: 'models', label: `${dashboard.modelCount} OpenCode Go Models (Peak AA)` }
+				{ value: 'all', label: 'All configs' },
+				{ value: 'models', label: 'Models only' }
 			]}
 			value={dashboard.tableMode}
 			onchange={(v) => (dashboard.tableMode = v as TableMode)}
 			ariaLabel="Table mode"
 		/>
+		<span class="card-meta">{sortedRows.length} rows</span>
 	{/snippet}
 
 	<div class="table-wrap">
 		<table>
+			<caption class="sr-only">
+				OpenCode Go model comparison against Artificial Analysis benchmarks and request quotas
+			</caption>
 			<thead>
 				<tr>
 					{#each cols as col (col.key)}
 						<th
 							class:sorted={dashboard.sortCol === col.key}
+							class:num={col.key !== 'modelName' && col.key !== 'effort' && col.key !== 'score'}
 							aria-sort={dashboard.sortCol === col.key
 								? dashboard.sortDir === 'desc'
 									? 'descending'
@@ -222,7 +228,7 @@
 			</thead>
 			<tbody>
 				{#each sortedRows as r (r.modelId + '|' + r.aaName + '|' + r.effort)}
-					{@const pColor = PROVIDERS[r.m.provider].color}
+					{@const pColor = providerChartColor(r.m.provider, dashboard.dark)}
 					{@const isSel = dashboard.selectedModelId === r.m.id}
 					<tr
 						class:selected-row={isSel}
@@ -265,7 +271,7 @@
 								<span style="color: var(--text-subtle);">—</span>
 							{/if}
 						</td>
-						<td>
+						<td class="num">
 							{#if r.effSpeed != null}
 								<span
 									class="mono"
@@ -284,7 +290,7 @@
 								<span style="color: var(--text-subtle);">—</span>
 							{/if}
 						</td>
-						<td>
+						<td class="num">
 							{#if r.effTime != null}
 								<span class="mono">{r.effTime.toFixed(1)}m</span>
 								{#if r.m.selfHosted && dashboard.opencodeSpeed}
@@ -294,7 +300,7 @@
 								<span style="color: var(--text-subtle);">—</span>
 							{/if}
 						</td>
-						<td>
+						<td class="num">
 							{#if r.tokensTotal != null}
 								<span class="mono" style="font-weight: 600;">{r.tokensTotal}k</span>
 								<span class="sub-val">{r.tokensAnswer}k / {r.tokensReasoning}k</span>
@@ -302,7 +308,7 @@
 								<span style="color: var(--text-subtle);">—</span>
 							{/if}
 						</td>
-						<td class="mono" style="font-weight: 700; {r.req === Infinity ? 'color: var(--emerald);' : ''}">
+						<td class="mono num" style="font-weight: 700; {r.req === Infinity ? 'color: var(--emerald);' : ''}">
 							{fmtNum(r.req)}
 							<span class="sub-val">
 								{r.quotaFactor != null && r.quotaFactor !== 1
@@ -314,9 +320,9 @@
 											: 'default effort'}
 							</span>
 						</td>
-						<td class="mono" style="font-weight: 700; color: var(--accent);">{fmtNum(r.monthlyTasks)}</td>
-						<td class="mono">{fmtLimit(r.limit)}</td>
-						<td class="mono" style="color: var(--text-subtle);">
+						<td class="mono num" style="font-weight: 700; color: var(--accent-strong);">{fmtNum(r.monthlyTasks)}</td>
+						<td class="mono num">{fmtLimit(r.limit)}</td>
+						<td class="mono num" style="color: var(--text-subtle);">
 							{r.req === Infinity ? 'Free' : '$' + r.costRatio.toFixed(4)}
 						</td>
 					</tr>
@@ -325,10 +331,13 @@
 		</table>
 	</div>
 
-	<p class="footer-note">
-		<strong>Notes on Data &amp; Derivations:</strong>
+	<details class="data-notes">
+		<summary>Data notes &amp; derivation</summary>
+		<div class="notes-body">
+			<p class="footer-note">
+				<strong>Notes on data &amp; derivations:</strong>
 		(1) All 31 model quotas, monthly dollar caps, and labels (<code>New</code>, <code>Limited regions</code>,
-		<code>Limited time</code>) are transcribed directly from your OpenCode Console screenshots.
+		<code>Limited time</code>) are transcribed directly from the OpenCode Console.
 		(2) All 35 Artificial Analysis Intelligence Index scores, task completion times, and Answer/Reasoning output
 		token splits are transcribed directly from the 3 Artificial Analysis charts.
 		(3) End-to-end output speed is computed directly as <code>(Output Tokens × 1000) / (Minutes × 60)</code>. When
@@ -351,6 +360,8 @@
 		<code>GLM-5.3: max</code>, <code>DeepSeek V4.1 Flash: high</code>, <code>GPT-6 Luna: medium</code>, and
 		<code>DeepSeek V4 Pro: high</code>. For AA thinking levels not individually listed by OpenCode,
 		<code>req_level = req_default × (tokens_default ÷ tokens_level)</code> using weighted output tokens per task; the
-		monthly dollar cap is unchanged. Single-config models keep their listing quota.
-	</p>
+				monthly dollar cap is unchanged. Single-config models keep their listing quota.
+			</p>
+		</div>
+	</details>
 </ChartCard>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PROVIDERS } from '#lib/data/providers';
+	import { providerChartColor } from '#lib/data/providers';
 	import {
 		fmtCompact,
 		getConfigMonthlyTasks,
@@ -17,7 +17,7 @@
 	let { xLabel }: { xLabel: string } = $props();
 
 	const W = 1220;
-	const H = 500;
+	const H = 520;
 
 	const geo = $derived.by(() => {
 		const mode = dashboard.scatterX;
@@ -38,7 +38,7 @@
 
 		const hasInfX =
 			(mode === 'quota' || mode === 'monthly') && configs.some((c) => !Number.isFinite(getConfigQuota(c, plan).req));
-		const margin = { top: 28, right: hasInfX ? 120 : 40, bottom: 56, left: 56 };
+		const margin = { top: 32, right: hasInfX ? 124 : 44, bottom: 64, left: 60 };
 		const plotW = W - margin.left - margin.right;
 		const plotH = H - margin.top - margin.bottom;
 
@@ -154,7 +154,7 @@
 								y,
 								dir,
 								showLine: Math.abs(x2 - x1) > 12,
-								color: PROVIDERS[c.provider].color
+								color: providerChartColor(c.provider, dashboard.dark)
 							};
 						})
 				: [];
@@ -169,7 +169,7 @@
 				py,
 				isSelected,
 				isFrontier: frontierSet.has(c.id),
-				color: PROVIDERS[c.provider].color
+				color: providerChartColor(c.provider, dashboard.dark)
 			};
 		});
 
@@ -264,9 +264,11 @@
 </script>
 
 <div class="chart-scroll">
-	<svg viewBox="0 0 {W} {H}" style="min-width: 860px; width: 100%;">
+	<svg viewBox="0 0 {W} {H}" style="min-width: {geo.empty ? 320 : 860}px; width: 100%;">
 		{#if geo.empty}
-			<text x={W / 2} y={H / 2} text-anchor="middle" class="axis-label">No models match active filters.</text>
+			<text x={W / 2} y={H / 2} text-anchor="middle" class="axis-label">
+				No configurations match the current filters.
+			</text>
 		{:else}
 			<defs>
 				<marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -378,6 +380,7 @@
 					class="point-node"
 					role="button"
 					tabindex="0"
+					aria-label={`${point.c.aaName}: ${point.c.score} points`}
 					onpointerenter={(e) => tooltip.show(e, buildConfigTooltip(point.c))}
 					onpointermove={(e) => tooltip.move(e)}
 					onpointerleave={() => tooltip.hide()}

@@ -1,6 +1,6 @@
 import { PEAK_BY_MODEL } from '../data/benchmarks';
 import { DEFAULT_EFFORT, MODEL_MAP } from '../data/models';
-import { PROVIDERS } from '../data/providers';
+import { providerChartColor } from '../data/providers';
 import {
 	fmtLimit,
 	fmtNum,
@@ -86,7 +86,7 @@ export function buildConfigTooltip(cfg: AAConfig): TooltipData {
 
 	return {
 		title: cfg.aaName,
-		providerColor: PROVIDERS[m.provider].color,
+		providerColor: providerChartColor(m.provider, dashboard.dark),
 		subtitle: `${m.provider} · OpenCode model: ${m.name}`,
 		rows,
 		notes
@@ -111,7 +111,7 @@ export function buildModelTooltip(m: GoModel): TooltipData {
 
 	return {
 		title: m.name,
-		providerColor: PROVIDERS[m.provider].color,
+		providerColor: providerChartColor(m.provider, dashboard.dark),
 		subtitle: `${m.provider}${m.limitedRegions ? ' · Limited regions' : ''}${m.limitedTime ? ' · Limited time' : ''}`,
 		rows,
 		notes: m.selfHosted ? ['⚡ OpenCode Go self-hosted hardware (~0.5× tok/s vs direct)'] : []

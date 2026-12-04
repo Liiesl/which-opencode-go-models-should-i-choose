@@ -98,6 +98,22 @@ class Dashboard {
 		};
 	}
 
+	get hasActiveFilters(): boolean {
+		return (
+			this.hideLimited ||
+			this.onlySelfHosted ||
+			this.provider !== 'ALL' ||
+			this.search.trim().length > 0
+		);
+	}
+
+	resetFilters() {
+		this.hideLimited = false;
+		this.onlySelfHosted = false;
+		this.provider = 'ALL';
+		this.search = '';
+	}
+
 	get filteredConfigs() {
 		const list = this.effortMode === 'peak' ? Object.values(PEAK_BY_MODEL) : AA_CONFIGS;
 		return list.filter((c) => matchesFilters(c, this.filters));

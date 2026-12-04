@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PROVIDERS, providerIcon, providerIconScale } from '#lib/data/providers';
+	import { providerChartColor, providerIcon, providerIconScale } from '#lib/data/providers';
 	import { fmtCompact, niceLinearTicks, niceLogTicks } from '#lib/metrics';
 	import { dashboard } from '#lib/state/dashboard.svelte.ts';
 	import { tooltip } from '#lib/state/tooltip.svelte.ts';
@@ -49,7 +49,6 @@
 		bx: number;
 		barW: number;
 		pColor: string;
-		pLight: string;
 		iconSrc: string | null;
 		iconScale: number;
 		isSelected: boolean;
@@ -73,6 +72,7 @@
 		margin: { left: number; right: number; top: number; bottom: number };
 		plotW: number;
 		plotH: number;
+		slotW: number;
 		yMin: number;
 		yMax: number;
 		baseLineY: number;
@@ -87,11 +87,12 @@
 			return {
 				empty: true,
 				W: 800,
-				H: 180,
-				minWidth: 800,
-				margin: { left: 54, right: 24, top: 34, bottom: 160 },
-				plotW: 722,
-				plotH: 224,
+				H: 220,
+				minWidth: 320,
+				margin: { left: 56, right: 24, top: 34, bottom: 168 },
+				plotW: 720,
+				plotH: 18,
+				slotW: 720,
 				ticks: [] as number[],
 				yMin: 0,
 				yMax: 100,
@@ -104,10 +105,11 @@
 
 		const barStep = Math.max(30, Math.min(46, Math.floor(1140 / rows.length)));
 		const W = Math.max(820, 74 + rows.length * barStep + 26);
-		const H = 400;
-		const margin = { top: 34, right: 24, bottom: 160, left: 54 };
+		const H = 420;
+		const margin = { top: 38, right: 24, bottom: 168, left: 56 };
 		const plotW = W - margin.left - margin.right;
 		const plotH = H - margin.top - margin.bottom;
+		const slotW = plotW / rows.length;
 		const useLog = !!options.allowLog && dashboard.logScale;
 
 		const finiteVals = rows.flatMap((r) => {
@@ -147,10 +149,9 @@
 		const baseLineY = margin.top + plotH;
 
 		const bars = rows.map((r, i) => {
-			const cx = margin.left + (i + 0.5) * (plotW / rows.length);
+			const cx = margin.left + (i + 0.5) * slotW;
 			const bx = cx - barW / 2;
-			const pColor = PROVIDERS[r.provider]?.color || '#64748b';
-			const pLight = PROVIDERS[r.provider]?.light || '#94a3b8';
+			const pColor = providerChartColor(r.provider, dashboard.dark);
 			const icon = providerIcon(r.provider, dashboard.dark);
 			const iconScale = providerIconScale(r.provider);
 			const isSelected = dashboard.selectedModelId === r.modelId;
@@ -172,7 +173,6 @@
 				bx,
 				barW,
 				pColor,
-				pLight,
 				iconSrc: icon,
 				iconScale,
 				isSelected,
@@ -197,6 +197,7 @@
 			margin,
 			plotW,
 			plotH,
+			slotW,
 			yMin,
 			yMax,
 			baseLineY,
@@ -233,9 +234,10 @@
 
 		{#each layout.bars as bar, i (i)}
 			<g
-				style="cursor: pointer;"
+				class="bar-group"
 				role="button"
 				tabindex="0"
+				aria-label={`${bar.row.label}: ${bar.valueText}`}
 				onpointerenter={(e) => tooltip.show(e, bar.row.tooltip)}
 				onpointermove={(e) => tooltip.move(e)}
 				onpointerleave={() => tooltip.hide()}
@@ -247,6 +249,26 @@
 					}
 				}}
 			>
+				<rect
+					class="bar-hover"
+					x={bar.cx - layout.slotW / 2 + 2}
+					y={layout.margin.top}
+					width={Math.max(6, layout.slotW - 4)}
+					height={layout.plotH}
+					rx="3"
+					fill="var(--accent)"
+					fill-opacity="0.07"
+				/>
+				<rect
+					class="bar-track"
+					x={bar.bx}
+					y={layout.margin.top}
+					width={bar.barW}
+					height={layout.plotH}
+					rx="3"
+					fill="var(--grid)"
+					opacity="0.35"
+				/>
 				{#if bar.isInfinite}
 					<rect
 						x={bar.bx}
@@ -272,8 +294,8 @@
 							width={bar.barW}
 							height={bar.rsnH}
 							rx={bar.ansH < 1 ? 4 : 0}
-							fill={bar.pLight}
-							opacity={bar.opacity}
+							fill={bar.pColor}
+							opacity={bar.opacity * 0.38}
 						/>
 					{/if}
 					{#if bar.ansH > 0.5}
@@ -415,9 +437,9 @@
 					y={layout.baseLineY + 48}
 					text-anchor="end"
 					class="bar-x-label"
-					transform="rotate(-48 {bar.cx + 2} {layout.baseLineY + 48})"
-					style="{bar.row.selfHosted ? 'font-weight: 700; fill: var(--amber);' : ''}{bar.isSelected
-						? 'font-weight: 700; fill: var(--accent);'
+					transform="rotate(-45 {bar.cx + 2} {layout.baseLineY + 48})"
+					style="{bar.row.selfHosted ? 'font-weight: 600; fill: var(--amber);' : ''}{bar.isSelected
+						? 'font-weight: 600; fill: var(--accent-strong);'
 						: ''}"
 				>
 					{#each bar.labelLines as line, lineIndex (lineIndex)}

@@ -21,7 +21,7 @@
 <Header />
 <ControlsBar />
 
-<main class="container">
+<main class="container" id="main">
 	<OverviewSection />
 	<ScatterSection />
 	<IntelligenceSection />
@@ -29,5 +29,14 @@
 	<QuotasSection />
 	<ComparisonTableSection />
 </main>
+
+<footer class="site-footer">
+	<span class="footer-brand">OpenCode Go model index</span>
+	<span>
+		Source data: OpenCode Console listings (4 Dec 2026) and Artificial Analysis charts. 31 models,
+		35 benchmark configurations.
+	</span>
+	<a href="#top">Back to top</a>
+</footer>
 
 <Tooltip />

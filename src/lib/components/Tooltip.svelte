@@ -31,9 +31,8 @@
 <div
 	bind:this={el}
 	class="tooltip"
-	style:left="{left}px"
-	style:top="{top}px"
-	style:opacity={shown ? 1 : 0}
+	role="tooltip"
+	style="left: {left}px; top: {top}px; opacity: {shown ? 1 : 0}; border-top-color: {tooltip.data?.providerColor ?? 'var(--accent)'};"
 	aria-hidden={!tooltip.visible}
 >
 	{#if tooltip.data}

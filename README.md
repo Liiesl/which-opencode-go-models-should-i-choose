@@ -8,6 +8,7 @@ This is a component-first SvelteKit port of the original single-file `opencode-g
 
 - SvelteKit 3 + Svelte 5 (runes)
 - TypeScript
+- Archivo (display/UI) and IBM Plex Mono (data), bundled via Fontsource
 - Hand-built SVG charts (no chart library)
 
 ## Project structure
