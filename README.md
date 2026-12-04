@@ -65,6 +65,7 @@ The interface is built dark-first from the OpenCode design system and still defa
 
 ## Data notes
 
+- OpenCode models and AA benchmark configs are loaded from the newest dated file in `/data/snapshot/<date>.json` (served from `static/data/snapshot/`) (unlimited quotas are stored as `null` and revived as `Infinity`).
 - Model quotas and dollar caps come from OpenCode Console screenshots (2026-12-04).
 - AA scores, task times, and Answer/Reasoning token splits come from Artificial Analysis charts.
 - Output speed is computed as `(Output Tokens × 1000) / (Minutes × 60)`.
