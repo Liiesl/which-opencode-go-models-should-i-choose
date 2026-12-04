@@ -2,6 +2,8 @@ export interface ProviderInfo {
 	color: string;
 	light: string;
 	short: string;
+	/** Local logo base name in /provider-icons; omitted when no lab logo is available. */
+	icon?: string;
 }
 
 export interface GoModel {

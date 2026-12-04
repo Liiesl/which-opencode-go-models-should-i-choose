@@ -65,3 +65,4 @@ pnpm build
 - Output speed is computed as `(Output Tokens × 1000) / (Minutes × 60)`.
 - In OpenCode Go mode, the three self-hosted models use 0.5× tok/s and 2× task time.
 - AA-level quotas are anchored to each model's default-effort listing and scaled by inverse total output tokens.
+- Provider logos in `static/provider-icons/` are vendored from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT; see `LICENSE.txt` there) and ship in light/dark variants so no mark disappears in either theme. Beam and Iceman have no logo in that set and keep their palette-colored fallback markers.

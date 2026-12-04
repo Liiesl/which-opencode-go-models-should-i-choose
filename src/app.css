@@ -645,12 +645,18 @@
     }
 
     .provider-dot {
-      width: 9px;
-      height: 9px;
+      width: 11px;
+      height: 11px;
       border-radius: 3px;
       display: inline-block;
       flex-shrink: 0;
     }
+
+    img.provider-dot {
+      border-radius: 0;
+      object-fit: contain;
+    }
+
 
     /* Table */
     .table-wrap {

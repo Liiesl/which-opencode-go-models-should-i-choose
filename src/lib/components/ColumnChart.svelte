@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PROVIDERS } from '#lib/data/providers';
+	import { PROVIDERS, providerIcon, providerIconScale } from '#lib/data/providers';
 	import { fmtCompact, niceLinearTicks, niceLogTicks } from '#lib/metrics';
 	import { dashboard } from '#lib/state/dashboard.svelte.ts';
 	import { tooltip } from '#lib/state/tooltip.svelte.ts';
@@ -50,6 +50,8 @@
 		barW: number;
 		pColor: string;
 		pLight: string;
+		iconSrc: string | null;
+		iconScale: number;
 		isSelected: boolean;
 		opacity: number;
 		isInfinite: boolean;
@@ -87,7 +89,7 @@
 				W: 800,
 				H: 180,
 				minWidth: 800,
-				margin: { left: 54, right: 24, top: 34, bottom: 142 },
+				margin: { left: 54, right: 24, top: 34, bottom: 160 },
 				plotW: 722,
 				plotH: 224,
 				ticks: [] as number[],
@@ -103,7 +105,7 @@
 		const barStep = Math.max(30, Math.min(46, Math.floor(1140 / rows.length)));
 		const W = Math.max(820, 74 + rows.length * barStep + 26);
 		const H = 400;
-		const margin = { top: 34, right: 24, bottom: 142, left: 54 };
+		const margin = { top: 34, right: 24, bottom: 160, left: 54 };
 		const plotW = W - margin.left - margin.right;
 		const plotH = H - margin.top - margin.bottom;
 		const useLog = !!options.allowLog && dashboard.logScale;
@@ -149,6 +151,8 @@
 			const bx = cx - barW / 2;
 			const pColor = PROVIDERS[r.provider]?.color || '#64748b';
 			const pLight = PROVIDERS[r.provider]?.light || '#94a3b8';
+			const icon = providerIcon(r.provider, dashboard.dark);
+			const iconScale = providerIconScale(r.provider);
 			const isSelected = dashboard.selectedModelId === r.modelId;
 			const opacity = dashboard.selectedModelId && !isSelected ? 0.38 : 1;
 			const isInfinite = r.val === Infinity;
@@ -169,6 +173,8 @@
 				barW,
 				pColor,
 				pLight,
+				iconSrc: icon,
+				iconScale,
 				isSelected,
 				opacity,
 				isInfinite,
@@ -379,26 +385,37 @@
 					>
 				{/if}
 
-				<rect
-					x={bar.cx - 5}
-					y={layout.baseLineY + 7}
-					width="10"
-					height="10"
-					rx="2.5"
-					fill={bar.isInfinite ? 'var(--emerald)' : bar.pColor}
-					opacity={bar.opacity}
-				/>
+				{#if bar.iconSrc}
+					<image
+						href={bar.iconSrc}
+						x={bar.bx + (bar.barW * (1 - bar.iconScale)) / 2}
+						y={layout.baseLineY + 6 + (bar.barW * (1 - bar.iconScale)) / 2}
+						width={bar.barW * bar.iconScale}
+						height={bar.barW * bar.iconScale}
+						opacity={bar.opacity}
+					/>
+				{:else}
+					<rect
+						x={bar.bx + (bar.barW * (1 - bar.iconScale)) / 2}
+						y={layout.baseLineY + 6 + (bar.barW * (1 - bar.iconScale)) / 2}
+						width={bar.barW * bar.iconScale}
+						height={bar.barW * bar.iconScale}
+						rx="4"
+						fill={bar.isInfinite ? 'var(--emerald)' : bar.pColor}
+						opacity={bar.opacity}
+					/>
+				{/if}
 
 				{#if bar.row.selfHosted}
-					<circle cx={bar.cx} cy={layout.baseLineY + 22} r="2.5" fill="var(--amber)" />
+					<circle cx={bar.cx} cy={layout.baseLineY + 40} r="2.5" fill="var(--amber)" />
 				{/if}
 
 				<text
 					x={bar.cx + 2}
-					y={layout.baseLineY + 28}
+					y={layout.baseLineY + 48}
 					text-anchor="end"
 					class="bar-x-label"
-					transform="rotate(-48 {bar.cx + 2} {layout.baseLineY + 28})"
+					transform="rotate(-48 {bar.cx + 2} {layout.baseLineY + 48})"
 					style="{bar.row.selfHosted ? 'font-weight: 700; fill: var(--amber);' : ''}{bar.isSelected
 						? 'font-weight: 700; fill: var(--accent);'
 						: ''}"
