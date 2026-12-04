@@ -1,3 +1,4 @@
+import { asset } from '$app/paths';
 import type { ProviderInfo } from '../types';
 
 /**
@@ -112,7 +113,8 @@ export function providerChartColor(provider: string, dark = false): string {
 /** Theme-aware logo URL, or null for labs without an available logo. */
 export function providerIcon(provider: string, dark = false): string | null {
   const icon = PROVIDERS[provider]?.icon;
-  return icon ? `/provider-icons/${icon}-${dark ? 'dark' : 'light'}.svg` : null;
+  const file = `provider-icons/${icon}-${dark ? 'dark' : 'light'}.svg` as Parameters<typeof asset>[0];
+  return icon ? asset(file) : null;
 }
 
 /**

@@ -59,6 +59,18 @@ pnpm check
 pnpm build
 ```
 
+## GitHub Pages deployment
+
+The site is fully static — all model/benchmark data is bundled at build time, so it
+runs on GitHub Pages with no server. Pushing to `master` runs
+`.github/workflows/deploy.yml`, which builds and publishes the site; enable
+**Pages → Source: GitHub Actions** in repository settings once.
+
+The adapter writes the deployable site to `build/`. The base path is derived from
+`GITHUB_REPOSITORY` automatically: project pages are served from `/<repo>`, while
+`owner.github.io` is served from the root. Override it locally with
+`BASE_PATH=/<repo> pnpm build` to reproduce a project-page build.
+
 ## Theme
 
 The interface is built dark-first from the OpenCode design system and still defaults to the operating system's light/dark setting. The **Auto / Light / Dark** control in the header overrides it; explicit choices persist in `localStorage` under `oc-theme`, and **Auto** resumes following the system (including live changes).

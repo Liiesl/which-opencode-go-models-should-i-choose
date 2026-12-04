@@ -1,6 +1,19 @@
-import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+
+// GitHub Pages serves project pages from /<repo>, but user/org pages from /.
+// GITHUB_REPOSITORY is "owner/repo" during Actions; BASE_PATH can override it.
+function toBase(value: string | undefined): '' | `/${string}` {
+	if (!value) return '';
+	const path = value.startsWith('/') ? value : `/${value}`;
+	return path as `/${string}`;
+}
+
+const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1];
+const base = toBase(
+	process.env.BASE_PATH ?? (repoName && !repoName.endsWith('.github.io') ? repoName : '')
+);
 
 export default defineConfig({
 	plugins: [
@@ -11,10 +24,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
-			// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
-			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-			adapter: adapter()
+			// Static output for GitHub Pages (all data is bundled, no server needed).
+			adapter: adapter(),
+			paths: { base }
 		})
 	]
 });
