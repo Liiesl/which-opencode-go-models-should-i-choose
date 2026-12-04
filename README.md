@@ -1,56 +1,67 @@
-# sv
+# OpenCode Go Models Leaderboard
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+An Artificial Analysis-style benchmark dashboard for the 31 models included in OpenCode Go / Go Plus. It cross-references AA Intelligence Index scores, output speed, task time, output tokens, and OpenCode request quotas.
 
-## Creating a project
+This is a component-first SvelteKit port of the original single-file `opencode-go.html` app. The original file is kept in the repository as a data/reference source.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Stack
 
-```sh
-# create a new project
-npx sv create my-app
+- SvelteKit 3 + Svelte 5 (runes)
+- TypeScript
+- Hand-built SVG charts (no chart library)
+
+## Project structure
+
+```text
+src/
+  app.css                     global design tokens + shared styles
+  lib/
+    data/
+      providers.ts            provider palette
+      models.ts               31 OpenCode Go models + default efforts
+      benchmarks.ts           35 AA configurations + enrichment/peak maps
+    metrics.ts                quotas, speeds, formatting, axis ticks
+    types.ts                  shared domain + chart types
+    state/
+      dashboard.svelte.ts     reactive dashboard state + filtering
+      tooltip.svelte.ts       tooltip state + tooltip content builders
+    components/
+      Header.svelte
+      ControlsBar.svelte
+      OverviewSection.svelte  KPI cards + self-hosted trio
+      ScatterSection.svelte   scatter controls + legend
+      ScatterChart.svelte     Pareto scatter geometry/rendering
+      IntelligenceSection.svelte
+      PerformanceSection.svelte  tabbed speed / time / tokens card
+      QuotasSection.svelte
+      ComparisonTableSection.svelte
+      ColumnChart.svelte      shared vertical bar chart renderer
+      ChartCard.svelte        chart/section shell
+      Tooltip.svelte
+      ...                     small primitives (Badge, KpiCard, etc.)
+  routes/
+    +layout.svelte
+    +page.svelte              composes the sections
 ```
 
-To recreate this project with the same configuration:
+## Development
 
 ```sh
-# recreate this project
-pnpm dlx sv@1.7.1 create --template minimal --types ts --install pnpm .
+pnpm install
+pnpm dev
 ```
 
-## Adding features
-
-Add features to your project with `sv add`:
+Type-check and production build:
 
 ```sh
-npx sv add
+pnpm check
+pnpm build
 ```
 
-For example, to add Tailwind CSS:
+## Data notes
 
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- Model quotas and dollar caps come from OpenCode Console screenshots (2026-12-04).
+- AA scores, task times, and Answer/Reasoning token splits come from Artificial Analysis charts.
+- Output speed is computed as `(Output Tokens × 1000) / (Minutes × 60)`.
+- In OpenCode Go mode, the three self-hosted models use 0.5× tok/s and 2× task time.
+- AA-level quotas are anchored to each model's default-effort listing and scaled by inverse total output tokens.
